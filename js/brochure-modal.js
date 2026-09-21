@@ -246,6 +246,11 @@
   ];
 
   var LEAD_ENDPOINT = "https://hook.eu2.make.com/fgtoz24rfm2gm2yoqprv99qc5hld7s3b";
+  // Secondary webhook — every form submission is mirrored here in parallel
+  // with LEAD_ENDPOINT. Best-effort: a failure here never blocks the form or
+  // surfaces an error to the visitor; the make.com webhook still gates the
+  // success/redirect flow below.
+  var LEAD_ENDPOINT_SECONDARY = "https://affinityinstitute.app.n8n.cloud/webhook/c8158a1a-8e2c-4bbc-b190-36f05d52763b";
   var REDIRECT_URL = window.AFFINITY_BROCHURE_REDIRECT || "open-day-brochure.html";
 
   function buildOptions() {
@@ -437,6 +442,17 @@
     };
     try {
       if (window.AffinityLeads) Object.assign(payload, window.AffinityLeads.getUtmPayload());
+    } catch (e) {}
+
+    // Mirror the payload to the secondary webhook. Fire-and-forget: we don't
+    // await it and any rejection is swallowed so it can't affect the form's
+    // own success/error flow driven by the make.com webhook below.
+    try {
+      fetch(LEAD_ENDPOINT_SECONDARY, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).catch(function () {});
     } catch (e) {}
 
     fetch(LEAD_ENDPOINT, {
