@@ -283,7 +283,7 @@
         <span class="host-name">Casey <span class="host-full">Mulvery</span><span class="host-abbr">M.</span> <span class="host-label">· your host</span></span>
       </div>
       <div class="od2-countdown">
-        <span class="date">September 16, 2026 · 7:00 PM Irish Time</span>
+        <span class="date" id="od2-cd-date">Next Wednesday · 7:00 PM Irish Time</span>
         <span class="od2-cd" id="od2-cd" aria-label="Time until the next Virtual Open Day">
           <span class="unit"><span class="num" id="od2-cd-days">00</span><span class="lbl">Days</span></span>
           <span class="sep">:</span>
@@ -523,17 +523,75 @@
     });
   })();
 
-  /* Countdown to the next Virtual Open Day: September 16, 2026, 7:00 PM
-     Irish Time (IST = UTC+1 during summer) → 2026-09-16 18:00 UTC. */
+  /* Countdown to the next Virtual Open Day: rolls forward to the next
+     Wednesday at 7:00 PM Irish time (Europe/Dublin, with DST handled
+     automatically). When it reaches zero it resets to the following
+     Wednesday, same time — and so on indefinitely. */
   (function () {
-    var target = new Date("2026-09-16T18:00:00.000Z").getTime();
+    var DUB = "Europe/Dublin";
+    // Formatter that gives Dublin wall-clock components for any UTC instant.
+    var partsDtf = new Intl.DateTimeFormat("en-US", {
+      timeZone: DUB, hourCycle: "h23",
+      year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", second: "2-digit"
+    });
+    // Human-readable date label for the top bar.
+    var labelDtf = new Intl.DateTimeFormat("en-US", {
+      timeZone: DUB, weekday: "long", month: "long", day: "numeric",
+      hour: "numeric", minute: "2-digit", hour12: true
+    });
+
+    // Minutes Dublin is ahead of UTC at the given UTC instant (handles DST).
+    function dublinOffsetMinutes(utcInstant) {
+      var parts = partsDtf.formatToParts(new Date(utcInstant));
+      var p = {};
+      parts.forEach(function (x) { p[x.type] = x.value; });
+      var asUTC = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second);
+      return (asUTC - utcInstant) / 60000;
+    }
+
+    // Returns the UTC instant of the next Wednesday 19:00 Dublin time that
+    // is strictly after `now`. If the nearest candidate has already passed,
+    // it jumps a week.
+    function nextWednesday7pmIrishUTC(now) {
+      // Current Dublin calendar date.
+      var np = {};
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: DUB, hourCycle: "h23",
+        year: "numeric", month: "2-digit", day: "2-digit"
+      }).formatToParts(new Date(now)).forEach(function (x) { np[x.type] = x.value; });
+      var y = +np.year, m = +np.month - 1, d = +np.day;
+      // Weekday of that Dublin calendar date (0=Sun … 6=Sat).
+      var wd = new Date(Date.UTC(y, m, d)).getDay();
+      var daysUntilWed = (3 - wd + 7) % 7; // Wednesday = 3
+      // 19:00 on the target date, as a naive UTC instant.
+      var wallUTC = Date.UTC(y, m, d + daysUntilWed, 19, 0, 0);
+      var target = wallUTC - dublinOffsetMinutes(wallUTC) * 60000;
+      if (target <= now) {
+        wallUTC += 7 * 86400000; // next Wednesday
+        target = wallUTC - dublinOffsetMinutes(wallUTC) * 60000;
+      }
+      return target;
+    }
+
+    var target = nextWednesday7pmIrishUTC(Date.now());
     var dEl = document.getElementById("od2-cd-days");
     var hEl = document.getElementById("od2-cd-hours");
     var mEl = document.getElementById("od2-cd-mins");
     var sEl = document.getElementById("od2-cd-secs");
+    var dateEl = document.getElementById("od2-cd-date");
     function pad(n) { return (n < 10 ? "0" : "") + n; }
+    function paintLabel() {
+      if (dateEl) dateEl.textContent = labelDtf.format(new Date(target)) + " Irish Time";
+    }
+    paintLabel();
     function tick() {
       var diff = target - Date.now();
+      if (diff <= 0) {               // expired → roll to next Wednesday
+        target = nextWednesday7pmIrishUTC(Date.now());
+        paintLabel();
+        diff = target - Date.now();
+      }
       if (diff < 0) diff = 0;
       var d = Math.floor(diff / 86400000);
       var h = Math.floor((diff % 86400000) / 3600000);
