@@ -8,6 +8,12 @@ Static, framework-free build. No dependencies, no build step. HTML, CSS and vani
 - `graduates.html` - graduate stories, outcomes and Trustpilot quotes
 - `programmes.html` - programme catalogue and upcoming pathways
 - `how-it-works.html` - curriculum stages, disciplines and placement
+- `webinar-register.html` - live webinar page; 50/50 A/B test (cookie `wr_variant`, force with `?v=a` / `?v=b`). Variant A shows the WebinarJam form, variant B redirects to `our-programmes.html`
+- `our-programmes.html` - variant B of the webinar A/B test (no site nav)
+- `registration-complete.html` - page after a webinar sign-up; counts opt-ins by `?src=`
+- `404.html`
+
+Removed on 2026-12-20 (brochure / Virtual Open Day funnel): `register`, `open-day-brochure`, `watch-on-demand`, `thank-you`, `archive/`. `vercel.json` redirects their old URLs to `/` (`/thank-you` to `/registration-complete`).
 
 ## Design system
 
@@ -48,7 +54,7 @@ The site is plain static files, so no framework preset or build step is needed. 
 - `.vercelignore` keeps the reference HTML captures, the recruitment deck PDF and the screenshots folder out of the deployment.
 - `.gitignore` keeps the same reference material out of the public repo. If you want those files on GitHub anyway, delete the matching lines from `.gitignore`.
 
-The Apply buttons point to the existing Typeform:
+Every Apply button opens the Typeform as a popup on the page (Typeform embed script, `data-tf-popup="mUzyHsig"`, UTMs passed through). The plain Typeform URL stays as the link's fallback:
 
 ```text
 https://form.typeform.com/to/mUzyHsig

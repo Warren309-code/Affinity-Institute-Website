@@ -2,8 +2,16 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
-    { "source": "/virtual-open-day", "destination": "/register", "permanent": true },
-    { "source": "/open-day", "destination": "/open-day-brochure", "permanent": true },
-    { "source": "/archive/:path*", "destination": "/404", "permanent": false }
+    { "source": "/register", "destination": "/", "permanent": true },
+    { "source": "/register.html", "destination": "/", "permanent": true },
+    { "source": "/virtual-open-day", "destination": "/", "permanent": true },
+    { "source": "/open-day", "destination": "/", "permanent": true },
+    { "source": "/open-day-brochure", "destination": "/", "permanent": true },
+    { "source": "/open-day-brochure.html", "destination": "/", "permanent": true },
+    { "source": "/watch-on-demand", "destination": "/", "permanent": true },
+    { "source": "/watch-on-demand.html", "destination": "/", "permanent": true },
+    { "source": "/thank-you", "destination": "/registration-complete", "permanent": true },
+    { "source": "/thank-you.html", "destination": "/registration-complete", "permanent": true },
+    { "source": "/archive/:path*", "destination": "/", "permanent": true }
   ]
 }
