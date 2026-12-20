@@ -109,16 +109,13 @@ if (typeof window.fbq === "function") { window.fbq("track", "Lead"); }
      opt-in, so a plain pageview here can't tell them apart. Whatever
      sends the visitor here must append ?src=<key> below so the opt-in
      shows up as a distinct event per funnel in Vercel Analytics — e.g.
-     configure webinar-register.html's WebinarJam embed and the
-     open-day-brochure.html "Secure your seat" modal with their own
-     redirect/thank-you URL (registration-complete.html?src=webinar-a and
-     ?src=brochure respectively). Unknown or missing src still records a
+     configure webinar-register.html's WebinarJam embed with its own
+     redirect/thank-you URL (registration-complete.html?src=webinar-a). Unknown or missing src still records a
      conversion instead of being dropped, just not attributed to a funnel. -->
 <script>
 (function () {
   var OPT_IN_SOURCES = {
     "webinar-a": "Opt-in: Webinar (Variant A)",
-    "brochure": "Opt-in: Open Day Brochure",
   };
   var src = new URLSearchParams(window.location.search).get("src");
   var eventName = OPT_IN_SOURCES[src] || "Opt-in: Unknown Source";

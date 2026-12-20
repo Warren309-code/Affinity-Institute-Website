@@ -299,3 +299,11 @@
     });
   }
 })();
+
+/* Typeform popup: Apply links carry data-tf-popup and the plain Typeform URL.
+   With the embed script loaded the popup opens in place; this stops the link
+   from also navigating. If the script failed to load, the link still works. */
+document.addEventListener("click", function (e) {
+  var a = e.target.closest && e.target.closest("a[data-tf-popup]");
+  if (a && window.tf) e.preventDefault();
+}, true);
